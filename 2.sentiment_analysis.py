@@ -11,10 +11,36 @@ groq_model = os.getenv('GROQ_MODEL')
 class Analyzer:
     def __init__(self):
         self.llm = OpenAI(api_key=api_key, base_url=base_url)
-        self.messages = [{
-            'role': 'system',
-            'content': '''Classify the sentiment of the text as positive, negative or neutral?'''
-        }]
+        self.messages = [
+            {
+                'role': 'system',
+                'content': '''Classify the sentiment of the text as positive, negative or neutral?'''
+            },
+            {
+                'role': 'user',
+                'content': 'I Loved this resturant'
+            },
+            {
+                'role': 'assistant',
+                'content': 'sentiment: positive'
+            },
+            {
+                'role': 'user',
+                'content': 'the wait time was way too long'
+            },
+            {
+                'role': 'assistant',
+                'content': 'sentiment: negative'
+            },
+            {
+                'role': 'user',
+                'content': 'it was a average experience, nothing special'
+            },
+            {
+                'role': 'assistant',
+                'content': 'sentiment: neutral'
+            },
+        ]
 
     def analyze_sentiment(self, text):
         response = self.llm.chat.completions.create(
