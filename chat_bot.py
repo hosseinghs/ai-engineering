@@ -27,16 +27,34 @@ class ChatBot:
             'role': 'user',
             'content': message
         })
-        response = self.llm.chat.completions.create(model = groq_model, messages = self.messages)
-        answer = response.choices[0].message.content
-        self.total_tokens += response.usage.total_tokens
-        self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens += response.usage.completion_tokens
+        
+        # we set stream to true so the response is a chunk
+        response = self.llm.chat.completions.create (
+            model = groq_model,
+            messages = self.messages,
+            stream= True
+        )
+       
+        response_text = ''
+        for chunk in response:
+            if (chunk.choices):
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end='', flush=True)
+                    response_text += delta
+
+            if chunk.usage:
+                self.total_tokens += chunk.usage.total_tokens
+                self.input_tokens += chunk.usage.prompt_tokens
+                self.output_tokens += chunk.usage.completion_tokens
+
+        print()  # for newline after streaming output
+
         self.messages.append({
                 'role': 'assistant',
-                'content': answer
+                'content': response_text
             })
-        return answer
+        return response_text
 
     def chat(self):
         encoding = AutoTokenizer.from_pretrained('meta-llama/Llama-3.1-8B')
@@ -57,8 +75,7 @@ class ChatBot:
                 print(f"Unfortunately token count exceeded for today.")
                 break
 
-            bot_answer = self.bot(user_input)
-            print(bot_answer)
+            self.bot(user_input)
 
     def report(self):
         for message in self.messages:
