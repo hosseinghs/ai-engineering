@@ -19,6 +19,7 @@ class ChatBot:
             'content': '''You are a helpful assistant. your name is Hossein_bot.
             Introduce yourself and ask how can I help you today?'''
         }]
+        self.iteration = 0  
         self.total_tokens = 0
         self.input_tokens = 0
         self.output_tokens = 0
@@ -67,13 +68,43 @@ class ChatBot:
                 'content': response_text
             })
       
-        self.trim_messages()
-      
+        # self.trim_messages()
+        self.summarize_messages()
+        
         return response_text
+
+    def summarize_messages(self):
+       if self.iteration % 5 != 0:
+           return
+       
+       system_messages = [message for message in self.messages if message['role'] == 'system']
+       other_messages = [message for message in self.messages if message['role'] != 'system']
+       early_messages, last_messages = (other_messages[0:5],other_messages[5:])
+
+       response = self.llm.chat.completions.create (
+            model = groq_model,
+            messages = [
+                {
+                    'role': 'system',
+                    'content': 'Summarize these messages concicely, keeping key facts and decisions'
+                },
+                *early_messages
+            ],
+        )
+       
+       summarized_message = {
+           'role': 'system',
+           'content': f'''This is a summary of the five early messages: {response.choices[0].message.content}'''
+       }
+
+       self.messages = [*system_messages, summarized_message, *last_messages]
+
+       self.messages.append(summarized_message)
 
     def chat(self):
         encoding = AutoTokenizer.from_pretrained('Qwen/Qwen3-0.6B')
         while True:
+            self.iteration += 1
             user_input = input('ask something: (type q to quit)').strip().lower()
 
             if user_input == 'q':
