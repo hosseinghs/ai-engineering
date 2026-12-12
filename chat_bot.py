@@ -2,6 +2,7 @@ import os
 import dotenv
 from openai import OpenAI
 from transformers import AutoTokenizer
+
 # load env vars
 dotenv.load_dotenv()
 
@@ -21,6 +22,17 @@ class ChatBot:
         self.total_tokens = 0
         self.input_tokens = 0
         self.output_tokens = 0
+
+    def trim_messages(self, max_number = 4):
+        if len(self.messages) < max_number:
+            return
+        
+        other_messages = [message for message in self.messages if message['role'] != 'system']
+        system_messages = [message for message in self.messages if message['role'] == 'system']
+        trimmed_other_messages = other_messages[-max_number:]
+
+        self.messages = [*system_messages, *trimmed_other_messages]
+
 
     def bot(self, message):
         self.messages.append({
@@ -54,6 +66,9 @@ class ChatBot:
                 'role': 'assistant',
                 'content': response_text
             })
+      
+        self.trim_messages()
+      
         return response_text
 
     def chat(self):
@@ -71,7 +86,7 @@ class ChatBot:
                 continue
 
 
-            if self.total_tokens > 300:
+            if self.total_tokens > 10000:
                 print(f"Unfortunately token count exceeded for today.")
                 break
 
