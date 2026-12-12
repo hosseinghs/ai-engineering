@@ -57,7 +57,7 @@ class ChatBot:
         return response_text
 
     def chat(self):
-        encoding = AutoTokenizer.from_pretrained('meta-llama/Llama-3.1-8B')
+        encoding = AutoTokenizer.from_pretrained('Qwen/Qwen3-0.6B')
         while True:
             user_input = input('ask something: (type q to quit)').strip().lower()
 
