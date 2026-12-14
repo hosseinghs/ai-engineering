@@ -101,11 +101,16 @@ def load_embedding_model():
     return embedding_model
 
 
-def main():
-    docs = read_pdf('steroid-hormones.pdf')
+def prepare_chunks(pdf_path):
+    docs = read_pdf(pdf_path)
     chunks = tokenize_text(docs)
+    return chunks
+
+def main():
+    pdf_path = 'steroid-hormones.pdf'
+    chunks = prepare_chunks(pdf_path)
     ids = generate_ids(chunks)
-   
+
     vector_db.add_documents(
         chunks,
         ids=ids # pass ids to prevent saving duplicate chunks into db
@@ -125,6 +130,6 @@ def main():
         result = llm(user_input, "\n".join(parts))
 
         print(f"Answer: {result}\n\n")
-
+        
 if __name__ == '__main__':
     main()
