@@ -1,9 +1,20 @@
+import os
+import dotenv
 import hashlib
 from pypdf import PdfReader
+from openai import OpenAI, api_key
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+dotenv.load_dotenv() # load environment variables from .env file
+
+api_key = os.getenv('GROQ_API_KEY')
+base_url = os.getenv('GROQ_API_ADDRESS')
+groq_model = os.getenv('GROQ_MODEL')
+
+client = OpenAI(api_key = api_key, base_url = base_url)
 
 model = HuggingFaceEmbeddings(
     model_name='sentence-transformers/all-MiniLM-L6-v2',
@@ -20,6 +31,36 @@ vector_db = Chroma(
     persist_directory='./chroma', # tells chroma to create a directory named chroma inside our directory
     embedding_function=model,
 )
+
+def llm(user_query,context):
+    system_prompt = f""" You are a medical information assistant. answer the user questions following these ruels:
+    1.Base your answer only on provided sources.
+    2.If the source dont contain relevant information, say "I don't know".
+    3.Cite sources using [Source N] notation whenever you use information from them.
+    4.If sources contradict each other, mention the contradiction.
+    5.Be concise. answer in 3-5 sentences unless the question requires more detail.
+    6.Never speculate or make assumptions beyond what the sources say.
+
+    Sources:
+    {context}
+    """
+    messages=[
+        {
+            'role': "system",
+            'content': system_prompt    
+        },
+        {
+            'role': "user",
+            'content': user_query
+        }
+    ]
+
+    response = client.chat.completions.create (
+            model = groq_model,
+            messages = messages,
+            temperature=0.7
+        )
+    return response.choices[0].message.content
 
 def generate_ids(docs):
     return [
@@ -44,7 +85,7 @@ def read_pdf(file_path):
         docs.append(doc)
 
     return docs
-
+    
 # tokenize the pdf texts
 def tokenize_text(docs):
     text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
@@ -77,10 +118,13 @@ def main():
 
         result_chunks = vector_db.similarity_search_with_score(user_input, k=3)
 
-        for index, chunk in enumerate(result_chunks):
-            print(chunk, index)
+        parts = []
+        for index, (doc, score) in enumerate(result_chunks):
+            parts.append(f'[source {index + 1} | Page {doc.metadata.get("page", "?")} | Retrival score {score: .3f} /n {doc.page_content}]')
 
+        result = llm(user_input, "\n".join(parts))
 
+        print(f"Answer: {result}\n\n")
 
 if __name__ == '__main__':
     main()
