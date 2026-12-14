@@ -4,11 +4,11 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-openai = "*"
 dotenv = "*"
 python-dotenv = "*"
 tiktoken = "*"
 transformers = "*"
+openai = "*"
 
 [dev-packages]
 

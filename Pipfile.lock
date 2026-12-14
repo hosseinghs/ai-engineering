@@ -580,12 +580,12 @@
         },
         "openai": {
             "hashes": [
-                "sha256:4a89e02f1076c46b95c8e8c7ab86626b9c4f4ab4fa326943c49d1f764947ada1",
-                "sha256:8a43220fd5c0325a2d1bd1dcfc5dd30898313cf6e889dfb57d5467fb000421d0"
+                "sha256:02f47b83d2cb76bc9b6717a41910d142ab5e99c5e1eeed66b1577bcb09f400aa",
+                "sha256:a04a68c6806814da43fef48d889533437f7407b0ac676444447604b6032e006a"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.10'",
-            "version": "==3.61.0"
+            "version": "==3.68.0"
         },
         "packaging": {
             "hashes": [
