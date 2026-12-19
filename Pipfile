@@ -9,6 +9,7 @@ python-dotenv = "*"
 tiktoken = "*"
 transformers = "*"
 openai = "*"
+langchain-groq = "*"
 
 [dev-packages]
 
