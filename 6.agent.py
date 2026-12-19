@@ -2,9 +2,13 @@ import os
 import dotenv
 from langchain_groq import ChatGroq
 from langchain.agents import create_agent
+from langchain_tavily import TavilySearch
 from langchain_core.messages import SystemMessage, HumanMessage
 
 dotenv.load_dotenv()
+
+# something like a search engine!
+search_tool = TavilySearch(max_results=1)
 
 def get_weather(cityname: str) -> dict:
     # this 3 ''' is called docstring, it is used mostly in python to provide information about a function
@@ -16,7 +20,6 @@ def get_weather(cityname: str) -> dict:
     print(f"Getting weather for {cityname}...")
     return { 'city': cityname, 'weather': 'sunny, 90' }
 
-
 class Agent:
     def __init__(self):
         self.llm = ChatGroq(
@@ -25,7 +28,7 @@ class Agent:
         )
         self.agent = create_agent(
             model=self.llm,
-            tools=[get_weather]
+            tools=[get_weather, search_tool]
         )
         self.iteration = 0
         self.messages = [
