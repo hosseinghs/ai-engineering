@@ -2,7 +2,8 @@ import os
 import dotenv
 from langchain_groq import ChatGroq
 from langchain.agents import create_agent
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage
+from langchain.agents.middleware import SummarizationMiddleware
 from langgraph.checkpoint.postgres import PostgresSaver
 
 dotenv.load_dotenv()
@@ -17,12 +18,17 @@ class Agent:
         self.agent = create_agent(
             model=self.llm,
             tools=[],
+            middleware=[SummarizationMiddleware(
+                self.llm,
+                keep=("messages",10),
+                trigger=("tokens", 500),
+            )],
             system_prompt=('Give short answers'),
             checkpointer=checkpointer,
         )
 
     def chat_loop(self):
-        active_session = 'session_1'
+        active_session = 'session_3'
 
         while True:
             user_input = input(f"{active_session}: Ask something (type 'q' to terminate or type 'ch' to change sessions): ").strip().lower()
@@ -37,7 +43,7 @@ class Agent:
 
             config = {
                 'configurable': {
-                    'thread_id': 'session_1',
+                    'thread_id': 'session_3',
                 }
             }
 
